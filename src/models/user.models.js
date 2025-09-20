@@ -1,16 +1,13 @@
 import { sequelize } from '../config/database.config.js';
 import { DataTypes, Model } from 'sequelize';
-import bcrypt from 'bcrypt';
-
-export class User extends Model {};
+import { hashPassword } from '../utils/bcrypt.utils.js';
 
 const setPasswordHash = async (user) => {
-	if (!user.password) return;
-	// Hash the password before updating it in the database
-	const saltRounds = parseInt(process.env.SALT_ROUNDS) || 10;
-	const hashedPassword = await bcrypt.hash(user.password, saltRounds);
+	const hashedPassword = await hashPassword(user.password);
 	user.password = hashedPassword;
 };
+
+export class User extends Model {};
 
 User.init({
 	id: {
@@ -26,7 +23,7 @@ User.init({
 	},
 	// email: {
 	// 	type: DataTypes.STRING,
-	// 	allowNull: true,       // ← Puede ser NULL
+	// 	allowNull: true,       // <- Puede ser NULL
 	// 	unique: true,
 	// 	validate: {
 	// 		isEmail: true

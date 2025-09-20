@@ -4,5 +4,6 @@ export const sequelize = new Sequelize(process.env.PGDATABASE, process.env.PGUSE
 	host: process.env.PGHOST,
 	port: process.env.PGPORT,
 	dialect: 'postgres',
-	logging: console.log
+	logging: false 
+	// logging: console.log
 });

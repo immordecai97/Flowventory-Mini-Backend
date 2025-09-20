@@ -8,6 +8,6 @@ export const routerAPI = (app) => {
 	app.use(version, apiRouter);
 	apiRouter.use('/auth', userRouter);
 	apiRouter.use((req, res) => {
-    res.status(404).json({ error: 'Endpoint no encontrado Caracol =)' });
+    res.status(404).json({ error: 'Endpoint no encontrado' });
   });
 };

@@ -1,125 +1,71 @@
 import { Router } from 'express';
-import { Op } from 'sequelize';
-import { User } from '../models/user.models.js';
-
+import  { 
+	getUsersController,
+	registerController,
+	loginController,
+	logoutController,
+	deleteUserController
+} from '../controllers/user.controller.js';
 
 const userRouter = Router();
 
-userRouter.get('/', async (req, res) => {
-	try {
-		const users = await User.findAll();
-		res.json(users);
-	} catch (error) {
-		res.status(500).json({ 
-			error: 'Error al obtener los usuarios',
-			perreo: error
-		});
-	}
-});
+/**
+ * @route   GET /v1/auth
+ * @desc    Get all users
+ * @access  Public
+ */
+userRouter.get('/', getUsersController);
 
-userRouter.post('/register', async (req, res) => {
-	const { username, password } = req.body;
-	try {
-		const newUser = await User.create({ username, password });
-		res.status(201).json({
-			user: newUser,
-			message: 'Empleado creado exitosamente'
-		});
-	} catch (error) {
-		res.status(500).json({ 
-			message: 'Error al crear el usuario',
-			error
-		});
-	}
-});
+/**
+ * @route   POST /v1/auth/register
+ * @desc    Register a new user (employee role by default)
+ * @access  Public
+ */
+userRouter.post('/register', registerController('employee'));
+/**
+ * @route   POST /v1/auth/register/admin
+ * @desc    Register a new admin user
+ * @access  Public
+ */
+userRouter.post('/register/admin', registerController('admin'));
+/**
+ * @route   POST /v1/auth/register/superadmin
+ * @desc    Register a new superadmin user
+ * @access  Public
+ */
+userRouter.post('/register/superadmin', registerController('superadmin'));
 
-userRouter.post('/register/admin', async (req, res) => {
-	const { username, password } = req.body;
-	try {
-		const newUser = await User.create({ username, password, role: 'admin' });
-		res.status(201).json({
-			user: newUser,
-			message: 'Admin creado exitosamente'
-		});
-	} catch (error) {
-		res.status(500).json({ 
-			message: 'Error al crear el usuario',
-			error
-		});
-	}
-});
+/**
+ * @route   POST /v1/auth/login
+ * @desc    Login a employee user (employee role by default)
+ * @access  Public
+ */
+userRouter.post('/login', loginController('employee'));
+/**
+ * @route   POST /v1/auth/login/admin
+ * @desc    Login an admin user
+ * @access  Public
+ */
+userRouter.post('/login/admin', loginController('admin'));
+/**
+ * @route   POST /v1/auth/login/superadmin
+ * @desc    Login a superadmin user
+ * @access  Public
+ */
+userRouter.post('/login/superadmin', loginController('superadmin'));
 
-userRouter.post('/register/superadmin', async (req, res) => {
-	const { username, password } = req.body;
-	try {
-		const newUser = await User.create({ username, password, role: 'superadmin' });
-		res.status(201).json({
-			user: newUser,
-			message: 'Superadmin creado exitosamente'
-		});
-	} catch (error) {
-		res.status(500).json({ 
-			message: 'Error al crear el usuario',
-			error
-		});
-	}
-});
+/**
+ * @route   POST /v1/auth/logout
+ * @desc    Logout a user
+ * @access  Public
+ */
+userRouter.post('/logout', logoutController);
 
-
-
-userRouter.post('/login', async (req, res) => {
-	const { username, password } = req.body;
-	try {
-		const user = await User.findOne({
-			where: {
-				[Op.and]: [
-					{ username },
-					{ role: 'employee' },
-				]
-			}
-		});
-		if (user && user.role === 'employee') {
-			res.json({ message: 'Login para empleado exitoso', user });
-		} else {
-			res.status(401).json({ error: 'Credenciales inválidas' });
-		}
-	} catch (error) {
-		res.status(500).json({ error: 'Error al iniciar sesión' });
-	}
-});
-
-userRouter.post('/login/admin', async (req, res) => {
-	const { username, password } = req.body;
-	try {
-		const user = await User.findOne({ where: { username, password } });
-		if (user && user.role === 'admin') {
-			res.json({ message: 'Login para administrador exitoso', user });
-		} else {
-			res.status(401).json({ error: 'Credenciales inválidas' });
-		}
-	} catch (error) {
-		res.status(500).json({ error: 'Error al iniciar sesión' });
-	}
-});
-
-userRouter.post('/login/superadmin', async (req, res) => {
-	const { username, password } = req.body;
-	try {
-		const user = await User.findOne({ where: { username, password } });
-		if (user && user.role === 'superadmin') {
-			res.json({ message: 'Login para superadministrador exitoso', user });
-		} else {
-			res.status(401).json({ error: 'Credenciales inválidas' });
-		}
-	} catch (error) {
-		res.status(500).json({ error: 'Error al iniciar sesión' });
-	}
-});
-
-userRouter.post('/logout', (req, res) => {
-	res.clearCookie('access_token');
-	res.json({ message: 'Logout exitoso' });
-});
-
+/**
+ * @route   DELETE /v1/auth/:id
+ * @desc    Delete a user by ID
+ * @access  Public
+ */
+userRouter.delete('/:id', deleteUserController);
 
 export { userRouter };
