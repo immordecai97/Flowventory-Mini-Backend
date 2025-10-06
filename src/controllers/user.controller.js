@@ -67,7 +67,7 @@ const cookieOptions = {
  */
 export const getUsersController =	async (req, res) => {
 	try {
-		const users = await User.findAll();
+		const users = await User.findAll({ attributes: { exclude: ['password'] }});
 		res.json(users);
 	} catch (error) {
 		res.status(500).json({ 
@@ -122,6 +122,7 @@ export const loginController = (role = "employee") => async (req, res) => {
 				]
 			}
 		});
+		console.log(user);
 		if(!user) return res.status(401).json({ error: 'Credenciales inválidas' });
 		const isPasswordValid = await comparePassword(password, user.password);
 		if (!isPasswordValid) return res.status(401).json({ error: 'Credenciales inválidas' });
@@ -130,7 +131,7 @@ export const loginController = (role = "employee") => async (req, res) => {
 		res.json({ 
 			message: 'Login exitoso',
 			user: {
-				id: user.id,
+				// id: user.id, //! no sé si lo necesito enviar al frontend
 				username: user.username,
 				role: user.role 
 			}	
@@ -138,7 +139,7 @@ export const loginController = (role = "employee") => async (req, res) => {
 	} catch (error) {
 		res.status(500).json({ 
 			message: error.message || 'Error al iniciar sesión',
-			error
+			error: { ...error }
 		});
 	}
 };
@@ -197,9 +198,9 @@ export const authStatusController = async (req, res) => {
 			message: 'Token inválido'
 		});
 
-		const user = await User.findByPk(decoded.id, {
-      attributes: { exclude: ['password'] }
-    });
+		const user = await User.findByPk(decoded.id, { 
+			attributes: { exclude: ['password'] }
+		});
 
 		res.json({
       authenticated: true,

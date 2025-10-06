@@ -6,6 +6,8 @@ import  {
 	logoutController,
 	deleteUserController
 } from '../controllers/user.controller.js';
+import { isAuthenticatedMiddleware } from '../middlewares/authentication.middleware.js';
+import { authorizeMiddleware } from '../middlewares/authorization.middleware.js';
 
 const userRouter = Router();
 
@@ -14,7 +16,7 @@ const userRouter = Router();
  * @desc    Get all users
  * @access  Public
  */
-userRouter.get('/', getUsersController);
+userRouter.get('/', isAuthenticatedMiddleware, authorizeMiddleware('superadmin'), getUsersController);
 
 /**
  * @route   POST /v1/auth/register
