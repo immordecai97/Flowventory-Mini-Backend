@@ -219,6 +219,3 @@ export const authStatusController = async (req, res) => {
 		});
 	}
 };
-
-//! IMPORTANTE VER TEMA DE ROLES Y AUTORIZACIÓN
-//! -> https://chat.deepseek.com/a/chat/s/62d391ef-336f-43ed-a0fc-d54dc4e65925

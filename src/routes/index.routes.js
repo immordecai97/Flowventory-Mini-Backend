@@ -1,13 +1,15 @@
 import { Router } from 'express';
-import { userRouter } from './user.routes.js';
+import { USER_ROUTER } from './user.routes.js';
+import { PRODUCT_ROUTER } from './product.routes.js';
 
-const apiRouter = Router();
-const version = '/v1';
+const API_ROUTER = Router();
+const VERSION = '/v1';
 
 export const routerAPI = (app) => {
-	app.use(version, apiRouter);
-	apiRouter.use('/auth', userRouter);
-	apiRouter.use((req, res) => {
+	app.use(VERSION, API_ROUTER);
+	API_ROUTER.use('/auth', USER_ROUTER);
+	API_ROUTER.use('/products', PRODUCT_ROUTER);
+	API_ROUTER.use((req, res) => {
     res.status(404).json({ error: 'Endpoint no encontrado' });
   });
 };
