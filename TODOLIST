@@ -1,0 +1,31 @@
+Fases de Implementación del Sistema de Inventario y Ventas
+
+1. Configuración Inicial y Datos de Prueba 📊
+	- Creación definitiva de todas las tablas de la base de datos.
+	- Inserción de datos iniciales en el Catálogo (catalog.products).
+	- Registro de Stock Inicial para los productos (inventory.movements y inventory.stock).
+
+2. Flujo Transaccional Básico: Compras (Entrada) ➕
+	- Implementación de la transacción segura (BEGIN; / COMMIT; con FOR UPDATE).
+	- Procesar una Compra a Proveedor (purchase).
+	- Validar la correcta actualización de inventory.movements y inventory.stock.
+
+3. Flujo Transaccional Estándar: Ventas (Salida) ➖
+
+	- Implementación de la transacción segura.
+	- Procesar una Venta Diaria Estándar (sale).
+	- Registrar el Encabezado (sales.orders) y los Detalles (sales.order_details).
+	- Validar la descarga de inventario y la restricción de stock negativo.
+
+4. Gestión de Inventario Adicional 🔄
+	- Implementación de transacciones para Devoluciones (return).
+	- Implementación de transacciones para Ajustes (adjustment).
+
+5. Flujo Complejo: Sistema de Apartado (Layaway) 🏦
+	- Reserva Inicial: Transacción para mover stock a reservado (layaway\_out), registrar el acuerdo (sales.layaway\_agreements) y la seña (sales.layaway\_payments).
+	- Abonos: Proceso para registrar pagos intermedios.
+	- Retiro Completo: Transacción para mover el acuerdo a venta completa y finalizar la reserva.
+
+6. Flujo de Excepciones del Apartado 🚨
+	- Manejo de la Extensión de Fecha (actualizar due\_date).
+	- Manejo del Retiro Parcial por Abonos (el caso más complejo: venta parcial + devolución de inventario no retirado).
